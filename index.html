@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fierke – Finanzierungsrechner</title>
+
+  <!-- Schriftart laut Vorgabe -->
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --hdt-primary: #65cced;      /* Logo-Blau */
+      --hdt-primary-dark: #3aa4c5; /* etwas dunkler für Kontraste */
+      --hdt-bg: #fafafa;           /* Seitenhintergrund */
+      --hdt-text: #444444;         /* Standard-Text */
+      --hdt-muted: #717171;        /* Sekundärtext */
+      --hdt-border: #e1e1e1;
+      --hdt-error: #c0392b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Merriweather", serif;
+      background: var(--hdt-bg);
+      color: var(--hdt-text);
+    }
+
+    .hdt-finance {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 1.5rem 2rem;
+    }
+
+    .hdt-finance__container {
+      width: 100%;
+      max-width: 1100px;
+      background: #ffffff;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
+      padding: 2.5rem 3rem 2.75rem;
+      border: 1px solid #f0f0f0;
+    }
+
+    @media (max-width: 900px) {
+      .hdt-finance__container {
+        padding: 2.25rem 1.75rem 2.25rem;
+        border-radius: 16px;
+      }
+    }
+
+    .hdt-finance__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+      margin-bottom: 1.4rem;
+    }
+
+    @media (max-width: 720px) {
+      .hdt-finance__header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    .hdt-headline-group {
+      flex: 1;
+    }
+
+    .hdt-headline {
+      font-size: 2.3rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #333333;
+      margin: 0 0 0.4rem;
+    }
+
+    .hdt-subheadline {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--hdt-muted);
+    }
+
+    .hdt-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      text-align: right;
+      gap: 0.4rem;
+      margin-top: -0.5rem; /* Logo leicht nach oben schieben */
+    }
+
+    .hdt-logo img {
+      height: 64px;
+      width: auto;
+      display: block;
+    }
+
+    .hdt-logo__claim {
+      font-size: 0.8rem;
+      color: var(--hdt-muted);
+    }
+
+    .hdt-divider {
+      border: none;
+      border-top: 1px solid #e5e5e5;
+      margin: 0 0 2rem;
+    }
+
+    .hdt-finance__grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: stretch;
+    }
+
+    @media (max-width: 900px) {
+      .hdt-finance__grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hdt-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2rem 1.9rem 2rem;
+      border: 1px solid var(--hdt-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100%;
+    }
+
+    .hdt-card--shadow {
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.08);
+      border-color: transparent;
+    }
+
+    .hdt-card__title {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0 0 1.7rem;
+      color: #333333;
+    }
+
+    /* Formular */
+
+    #hdt-finance-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .hdt-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .hdt-field label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #333333;
+    }
+
+    .hdt-field span {
+      font-weight: 400;
+      color: var(--hdt-muted);
+    }
+
+    .hdt-input,
+    .hdt-select {
+      width: 100%;
+      height: 3rem;
+      border-radius: 10px;
+      border: 1px solid var(--hdt-border);
+      padding: 0 0.9rem;
+      font-size: 0.95rem;
+      background: #ffffff;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.06s ease;
+    }
+
+    .hdt-input:focus,
+    .hdt-select:focus {
+      outline: none;
+      border-color: var(--hdt-primary);
+      box-shadow: 0 0 0 1px rgba(101, 204, 237, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .hdt-input::placeholder {
+      color: #bdbdbd;
+    }
+
+    .hdt-button {
+      margin-top: 1.4rem;
+      width: 100%;
+      border: none;
+      border-radius: 999px;
+      padding: 0.95rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: linear-gradient(135deg, var(--hdt-primary) 0%, var(--hdt-primary-dark) 100%);
+      color: #ffffff;
+      cursor: pointer;
+      box-shadow: none; /* kein Schatten mehr */
+      transition: transform 0.06s ease, filter 0.06s ease;
+    }
+
+    .hdt-button:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .hdt-button:active {
+      transform: translateY(1px);
+    }
+
+    .hdt-note {
+      margin-top: 0.7rem;
+      font-size: 0.78rem;
+      color: var(--hdt-muted);
+    }
+
+    /* Ergebnis */
+
+    .hdt-result__header {
+      display: flex;
+      flex-direction: column; /* Tag über der Rate, alles untereinander */
+      align-items: flex-start;
+      gap: 0.55rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .hdt-result__label {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--hdt-muted);
+      font-weight: 600;
+    }
+
+    .hdt-result__value {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #333333;
+      margin-top: 0.1rem;
+      white-space: nowrap;
+    }
+
+    .hdt-result__tag {
+      font-size: 0.72rem;
+      padding: 0.25rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(101, 204, 237, 0.15);
+      color: var(--hdt-primary-dark);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .hdt-result__summary {
+      display: flex;
+      flex-direction: column; /* Pillen untereinander */
+      gap: 0.5rem;
+      margin-bottom: 1.1rem;
+    }
+
+    .hdt-result__pill {
+      padding: 0.4rem 0.7rem;
+      border-radius: 999px;
+      border: 1px solid #e0e0e0;
+      background: #fafafa;
+      font-size: 0.78rem;
+      color: var(--hdt-muted);
+      width: 100%;
+    }
+
+    .hdt-result__pill strong {
+      color: #333333;
+      font-weight: 600;
+    }
+
+    .hdt-result__divider {
+      border: none;
+      border-top: 1px dashed #e0e0e0;
+      margin: 0.6rem 0 0.8rem;
+    }
+
+    .hdt-result__detail {
+      font-size: 0.78rem;
+      color: var(--hdt-muted);
+      line-height: 1.5;
+    }
+
+    .hdt-result__detail strong {
+      color: #333333;
+    }
+
+    .hdt-result__error {
+      display: none;
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+      color: var(--hdt-error);
+    }
+
+    .hdt-result__error--visible {
+      display: block;
+    }
+
+    .hdt-result__placeholder {
+      font-size: 0.85rem;
+      color: var(--hdt-muted);
+    }
+
+    .hdt-result--hidden {
+      display: none;
+    }
+
+    .hdt-result--visible {
+      display: block;
+    }
+
+    /* Footer / grauer Block unten wie Website */
+
+    .hdt-footer {
+      background: #666666; /* dunkleres Grau wie auf der Website */
+      border-top: 1px solid #555555;
+      padding: 1.8rem 1.5rem;
+    }
+
+    .hdt-footer__inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+    }
+
+    .hdt-footer__nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8rem;
+    }
+
+    .hdt-footer__link {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      text-decoration: none;
+      color: #f5f5f5;
+    }
+
+    .hdt-footer__link:hover {
+      color: var(--hdt-primary);
+    }
+  </style>
+</head>
+<body>
+  <section class="hdt-finance">
+    <div class="hdt-finance__container">
+      <header class="hdt-finance__header">
+        <div class="hdt-headline-group">
+          <h1 class="hdt-headline">Finanzierungsrechner</h1>
+          <p class="hdt-subheadline">Anschaffungswert, Laufzeit und Restwert eingeben – monatliche Leasingrate erhalten.</p>
+        </div>
+
+        <div class="hdt-logo">
+          <!-- Logo aus deiner Datei; Dateiname bei Bedarf anpassen -->
+          <img src="FIERKE.png" alt="Fierke Hoch-Druck Technik" />
+          <div class="hdt-logo__claim">Wasser: die umweltfreundliche Alternative</div>
+        </div>
+      </header>
+
+      <hr class="hdt-divider" />
+
+      <div class="hdt-finance__grid">
+        <!-- LINKER BEREICH: Formular -->
+        <div class="hdt-card">
+          <h2 class="hdt-card__title">Ihre Eingaben</h2>
+
+          <form id="hdt-finance-form" autocomplete="off">
+            <div class="hdt-field">
+              <label for="hdt-preis">Anschaffungswert <span>(€)</span></label>
+              <input
+                id="hdt-preis"
+                name="preis"
+                class="hdt-input"
+                type="text"
+                inputmode="decimal"
+                placeholder="0.00"
+              />
+            </div>
+
+            <div class="hdt-field">
+              <label for="hdt-laufzeit">Laufzeit <span>(Monate)</span></label>
+              <select id="hdt-laufzeit" name="laufzeit" class="hdt-select">
+                <option value="">Bitte wählen</option>
+                <option value="36">36</option>
+                <option value="48">48</option>
+                <option value="60">60</option>
+                <option value="72">72</option>
+              </select>
+            </div>
+
+            <div class="hdt-field">
+              <label for="hdt-restwert">Restwert <span>(%)</span></label>
+              <select id="hdt-restwert" name="restwert" class="hdt-select">
+                <option value="">Bitte wählen</option>
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="30">30</option>
+              </select>
+            </div>
+
+            <button type="submit" class="hdt-button">Rate berechnen</button>
+            <p class="hdt-note">Alle Angaben sind unverbindlich und ersetzen kein individuelles Angebot.</p>
+          </form>
+        </div>
+
+        <!-- RECHTER BEREICH: Ergebnis -->
+        <aside class="hdt-card hdt-card--shadow">
+          <h2 class="hdt-card__title">Ergebnis</h2>
+
+          <div id="hdt-result-placeholder" class="hdt-result__placeholder">
+            Noch keine Berechnung durchgeführt.<br />
+            Bitte Werte eingeben und auf <strong>„Rate berechnen“</strong> klicken.
+          </div>
+
+          <div id="hdt-result-box" class="hdt-result--hidden">
+            <div class="hdt-result__header">
+              <div class="hdt-result__label">Monatliche Leasingrate</div>
+              <span class="hdt-result__tag">unverbindliche Angabe</span>
+              <div id="hdt-rate" class="hdt-result__value">–</div>
+            </div>
+
+            <div class="hdt-result__summary">
+              <div class="hdt-result__pill">Anschaffungswert: <strong><span id="hdt-preis-display">–</span></strong></div>
+              <div class="hdt-result__pill">Laufzeit: <strong><span id="hdt-laufzeit-display">–</span> Monate</strong></div>
+              <div class="hdt-result__pill">Restwert: <strong><span id="hdt-restwert-display">–</span> %</strong></div>
+            </div>
+
+            <hr class="hdt-result__divider" />
+
+            <p class="hdt-result__detail">
+              Die tatsächlichen Konditionen hängen u. a. von Objekt, Laufzeit und Bonität ab. Bitte kontaktieren Sie uns für ein verbindliches Angebot.
+            </p>
+          </div>
+
+          <p id="hdt-error" class="hdt-result__error"></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- Grauer Block unten mit Navigation wie auf der Website -->
+  <footer class="hdt-footer">
+    <div class="hdt-footer__inner">
+      <nav class="hdt-footer__nav">
+        <a href="https://hdt-fierke.de/Kontakt" class="hdt-footer__link">Kontakt</a>
+        <a href="https://hdt-fierke.de/Impressum" class="hdt-footer__link">Impressum</a>
+        <a href="https://hdt-fierke.de/Leistungen" class="hdt-footer__link">Leistungen</a>
+        <a href="https://hdt-fierke.de/Home" class="hdt-footer__link">Home</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      // Vervielfältiger aus der Excel-Tabelle:
+      // Restwert %, Laufzeit (Monate) -> Vervielfältiger
+      const factors = {
+        "10-60": 1.9,
+        "10-72": 1.63,
+        "20-48": 2.12,
+        "20-60": 1.75,
+        "20-72": 1.51,
+        "30-36": 2.48,
+        "30-48": 1.93,
+        "30-60": 1.61,
+      };
+
+      const form = document.getElementById("hdt-finance-form");
+      const resultBox = document.getElementById("hdt-result-box");
+      const placeholder = document.getElementById("hdt-result-placeholder");
+      const errorBox = document.getElementById("hdt-error");
+
+      const rateEl = document.getElementById("hdt-rate");
+      const preisDisplayEl = document.getElementById("hdt-preis-display");
+      const laufzeitDisplayEl = document.getElementById("hdt-laufzeit-display");
+      const restwertDisplayEl = document.getElementById("hdt-restwert-display");
+
+      function parseGermanNumber(value) {
+        if (typeof value !== "string") return NaN;
+        // Entfernt Tausenderpunkte und ersetzt Komma mit Punkt
+        const normalized = value.replace(/\./g, "").replace(",", ".");
+        return parseFloat(normalized);
+      }
+
+      function formatCurrency(value) {
+        return value.toLocaleString("de-DE", {
+          style: "currency",
+          currency: "EUR",
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        errorBox.textContent = "";
+        errorBox.classList.remove("hdt-result__error--visible");
+
+        const preisInput = document.getElementById("hdt-preis").value.trim();
+        const laufzeitInput = document.getElementById("hdt-laufzeit").value;
+        const restwertInput = document.getElementById("hdt-restwert").value;
+
+        const preis = parseGermanNumber(preisInput);
+        const laufzeit = parseInt(laufzeitInput, 10);
+        const restwert = parseInt(restwertInput, 10);
+
+        if (!preisInput || isNaN(preis) || preis <= 0 || isNaN(laufzeit) || isNaN(restwert)) {
+          errorBox.textContent =
+            "Bitte geben Sie einen gültigen Anschaffungswert sowie eine Laufzeit und einen Restwert an.";
+          errorBox.classList.add("hdt-result__error--visible");
+          resultBox.classList.add("hdt-result--hidden");
+          placeholder.style.display = "block";
+          return;
+        }
+
+        const key = restwert + "-" + laufzeit;
+        const faktor = factors[key];
+
+        if (!faktor) {
+          errorBox.textContent =
+            "Für diese Kombination aus Laufzeit und Restwert ist kein Wert hinterlegt. Bitte wählen Sie eine andere Kombination.";
+          errorBox.classList.add("hdt-result__error--visible");
+          resultBox.classList.add("hdt-result--hidden");
+          placeholder.style.display = "block";
+          return;
+        }
+
+        const rate = preis * (faktor / 100);
+
+        rateEl.textContent = formatCurrency(rate);
+        preisDisplayEl.textContent = formatCurrency(preis);
+        laufzeitDisplayEl.textContent = String(laufzeit);
+        restwertDisplayEl.textContent = String(restwert);
+
+        placeholder.style.display = "none";
+        resultBox.classList.remove("hdt-result--hidden");
+        resultBox.classList.add("hdt-result--visible");
+      });
+    })();
+  </script>
+</body>
+</html>
