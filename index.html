@@ -94,19 +94,14 @@
       flex-direction: column;
       align-items: flex-end;
       text-align: right;
-      gap: 0.4rem;
-      margin-top: -0.5rem; /* Logo leicht nach oben schieben */
+      gap: 0;
+      margin-top: -0.6rem; /* Logo weiter nach oben schieben */
     }
 
     .hdt-logo img {
-      height: 64px;
+      height: 82px; /* ungefähr Höhe von H1 + Subheadline */
       width: auto;
       display: block;
-    }
-
-    .hdt-logo__claim {
-      font-size: 0.8rem;
-      color: var(--hdt-muted);
     }
 
     .hdt-divider {
@@ -213,7 +208,7 @@
       background: linear-gradient(135deg, var(--hdt-primary) 0%, var(--hdt-primary-dark) 100%);
       color: #ffffff;
       cursor: pointer;
-      box-shadow: none; /* kein Schatten mehr */
+      box-shadow: none;
       transition: transform 0.06s ease, filter 0.06s ease;
     }
 
@@ -378,7 +373,7 @@
         </div>
 
         <div class="hdt-logo">
-          <!-- Logo aus deiner Datei; Dateiname bei Bedarf anpassen -->
+          <!-- Logo-Datei muss im gleichen Ordner liegen und exakt so heißen -->
           <img src="FIERKE.png" alt="Fierke Hoch-Druck Technik" />
         </div>
       </header>
@@ -530,24 +525,28 @@
         const laufzeit = parseInt(laufzeitInput, 10);
         const restwert = parseInt(restwertInput, 10);
 
+        // Ungültige Eingaben -> nur Fehlermeldung anzeigen
         if (!preisInput || isNaN(preis) || preis <= 0 || isNaN(laufzeit) || isNaN(restwert)) {
           errorBox.textContent =
             "Bitte geben Sie einen gültigen Anschaffungswert sowie eine Laufzeit und einen Restwert an.";
           errorBox.classList.add("hdt-result__error--visible");
+
           resultBox.classList.add("hdt-result--hidden");
-          placeholder.style.display = "block";
+          placeholder.style.display = "none";
           return;
         }
 
         const key = restwert + "-" + laufzeit;
         const faktor = factors[key];
 
+        // Ungültige Kombination -> nur Fehlermeldung anzeigen
         if (!faktor) {
           errorBox.textContent =
             "Für diese Kombination aus Laufzeit und Restwert ist kein Wert hinterlegt. Bitte wählen Sie eine andere Kombination.";
           errorBox.classList.add("hdt-result__error--visible");
+
           resultBox.classList.add("hdt-result--hidden");
-          placeholder.style.display = "block";
+          placeholder.style.display = "none";
           return;
         }
 
